@@ -3924,6 +3924,9 @@ window.addEventListener('popstate',applySessionHashRoute);
 render();
 </script>
 <script>
+openedSessionTab='conversations';
+cognitiveSessionExpanded=true;
+render(true);
 requestAnimationFrame(()=>{
  const detection=document.querySelector('.tp-trace-detection');
  const message=detection?.closest('.tp-conversation-message');
