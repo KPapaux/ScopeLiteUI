@@ -2257,7 +2257,8 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline-color
 <style id="oxp-cognitive-alignment">
 /* Reuse the original OXP neutral surfaces, open gauges, and compact list hierarchy. */
 :root{--oxp-border:rgba(255,255,255,.13);--oxp-secondary:#b8bec8;--oxp-quiet:#8d939c;--oxp-selection:#1685ff}
-body.cognitive-health-page-open #viewContent,body.metric-detail-page-open #viewContent{position:relative;inset:auto;padding:318px 131px calc(56px * var(--oxp-ui,1)) 132px}
+.simplified-screen{--detail-content-inset:132px;--detail-sidebar-edge:84px}
+body.cognitive-health-page-open #viewContent,body.metric-detail-page-open #viewContent{position:relative;inset:auto;padding:318px 131px calc(56px * var(--oxp-ui,1)) var(--detail-content-inset)}
 body.cognitive-health-page-open .cognitive-health-page,body.cognitive-health-page-open .cognitive-map-page,body.metric-detail-page-open .tp-metric-detail-page{position:relative;inset:auto;width:auto;margin:0;padding:0}
 .cognitive-health-page .cognitive-health-panel{padding:0;border:0;border-radius:0;background:transparent!important}
 .cognitive-health-panel>header{display:flex;align-items:flex-start;gap:calc(20px * var(--oxp-ui,1));margin:0 0 calc(22px * var(--oxp-ui,1));padding:0 0 calc(20px * var(--oxp-ui,1));border-bottom:1px solid var(--oxp-border)}
@@ -2335,7 +2336,7 @@ body.cognitive-health-page-open .cognitive-health-page,body.cognitive-health-pag
 .l9-remediation-copy p{margin:calc(14px * var(--oxp-ui,1)) 0 0;color:#b8bec8;font-size:calc(12px * var(--oxp-ui,1));line-height:1.65}
 .l9-remediation-copy .l9-fix-status{display:inline-block;margin-top:calc(18px * var(--oxp-ui,1));padding:calc(5px * var(--oxp-ui,1)) calc(8px * var(--oxp-ui,1));border-radius:6px;background:rgba(255,255,255,.07);color:#b8bec8;font-size:calc(10px * var(--oxp-ui,1));line-height:1.4}
 /* Let the overview cards and topology share normal page flow. */
-body.overview-page-open #viewContent{position:relative;inset:auto;padding:330px 131px calc(56px * var(--oxp-ui,1)) 132px}
+body.overview-page-open #viewContent{position:relative;inset:auto;padding:330px 131px calc(56px * var(--oxp-ui,1)) var(--detail-content-inset)}
 body.overview-page-open .tp-health-halo{position:relative;inset:auto;width:100%;height:auto;min-height:690px;margin:0;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 body.overview-page-open .tp-protocol-impact{position:relative;inset:auto;width:100%;margin:calc(30px * var(--oxp-ui,1)) 0 0}
 body.overview-page-open .tp-topology-title{position:relative;inset:auto;margin:calc(32px * var(--oxp-ui,1)) 0 calc(18px * var(--oxp-ui,1));font-size:calc(20px * var(--oxp-ui,1));font-weight:500;line-height:1.3}
@@ -2344,7 +2345,8 @@ body.overview-page-open .tp-topology-wrap .topology-svg{min-width:calc(1000px * 
 body.overview-page-open .simplified-screen,body.cognitive-health-page-open .simplified-screen,body.metric-detail-page-open .simplified-screen{min-height:max(1900px,var(--page-fill-height,1900px))}
 body.overview-page-open .overview-backdrop{top:44%;bottom:0;height:auto}
 @media(max-width:760px){
- body.cognitive-health-page-open #viewContent,body.metric-detail-page-open #viewContent,body.overview-page-open #viewContent{padding:300px 32px 48px 106px}
+ .simplified-screen{--detail-content-inset:106px}
+ body.cognitive-health-page-open #viewContent,body.metric-detail-page-open #viewContent,body.overview-page-open #viewContent{padding:300px 32px 48px var(--detail-content-inset)}
  .cognitive-health-panel>header{flex-direction:column}
   .cognitive-health-summary{grid-template-columns:calc(160px * var(--oxp-ui,1)) minmax(0,1fr);padding:calc(14px * var(--oxp-ui,1));gap:calc(12px * var(--oxp-ui,1))}
  .cognitive-health-summary .cognitive-health-state{display:none}
@@ -2439,13 +2441,13 @@ body.applications-view .overview-backdrop{top:44%;bottom:0;height:auto}
  position:relative;
  inset:auto;
  height:auto;
- margin-inline:84px 0;
+ margin-inline:var(--detail-sidebar-edge) 0;
  padding-top:56px;
 }
 .detail-header[hidden],.trip-planner-metadata[hidden]{display:none}
 .detail-header-card{
  display:flow-root;
- padding:0 calc(12px * var(--oxp-ui,1)) calc(9px * var(--oxp-ui,1)) calc(48px + 12px * var(--oxp-ui,1));
+ padding:0 calc(12px * var(--oxp-ui,1)) calc(9px * var(--oxp-ui,1)) calc(var(--detail-content-inset) - var(--detail-sidebar-edge));
  border-bottom:calc(1px * var(--oxp-ui,1)) solid rgba(158,182,217,.19);
  background:linear-gradient(180deg,rgba(70,100,142,.09),rgba(70,100,142,.023));
 }
@@ -2511,12 +2513,8 @@ body.applications-view .overview-backdrop{top:44%;bottom:0;height:auto}
  text-transform:uppercase;
 }
 .failure-detail-metric .failure-confidence-high{color:#4ade80}
-@media(max-width:760px){
- .detail-header-card{padding-inline:calc(22px + 12px * var(--oxp-ui,1)) calc(12px * var(--oxp-ui,1))}
-}
 @media(max-width:540px){
- .detail-header-card{padding-inline:calc(22px + 10px * var(--oxp-ui,1)) calc(10px * var(--oxp-ui,1))}
- .detail-header .detail-title{font-size:calc(20px * var(--oxp-ui,1))}
+ .detail-header-card{padding-inline-end:calc(10px * var(--oxp-ui,1))}
 }
 </style>
 
@@ -2548,7 +2546,7 @@ body.applications-view .overview-backdrop{top:44%;bottom:0;height:auto}
 .tp-detail-page-header{display:flex;align-items:center;justify-content:space-between;gap:calc(20px * var(--oxp-ui,1));margin-bottom:calc(20px * var(--oxp-ui,1))}
 .tp-overview-back{display:inline-flex;align-items:center;gap:calc(4px * var(--oxp-ui,1));flex:none;padding:calc(4px * var(--oxp-ui,1));border:0;background:none;color:#36d4f4;font-size:calc(12px * var(--oxp-ui,1));font-weight:500;line-height:1.5;cursor:pointer}
 .tp-overview-back:focus-visible{outline:2px solid #68cfff;outline-offset:2px}
-.tp-detail-page-header h2{margin:0;color:#f2f3f6;font-size:calc(24px * var(--oxp-ui,1));font-weight:500;line-height:1.25;letter-spacing:-.3px}
+.tp-detail-page-header h2{margin:0;color:#f2f3f6}
 .oxp-quality-surface{padding:calc(24px * var(--oxp-ui,1)) calc(24px * var(--oxp-ui,1)) calc(18px * var(--oxp-ui,1));border-radius:6px;background:#000;overflow:hidden}
 .oxp-quality-score-summary{display:grid;grid-template-columns:calc(180px * var(--oxp-ui,1)) minmax(0,1fr);align-items:center;gap:calc(34px * var(--oxp-ui,1));min-height:calc(182px * var(--oxp-ui,1))}
 .oxp-quality-score-gauge{position:relative;width:calc(180px * var(--oxp-ui,1));height:calc(180px * var(--oxp-ui,1));background:radial-gradient(circle,rgba(18,76,196,.5),rgba(9,32,85,.22) 52%,transparent 74%)}
@@ -2928,6 +2926,7 @@ body.session-drawer-open{overflow:hidden}
  line-height:1.15;
  letter-spacing:-.02em;
 }
+.tp-detail-page-header h2{font-size:calc(24px * var(--oxp-ui,1))}
 .failure-detail .failure-detail-head .failure-detail-title{
  font-size:calc(23px * var(--oxp-ui,1));
  font-weight:300;
@@ -2986,6 +2985,7 @@ body.session-drawer-open{overflow:hidden}
 .tp-session-detail-page .tp-session-span-row{font-weight:350}
 @media(max-width:540px){
  .detail-header .detail-title{font-size:calc(20px * var(--oxp-ui,1))}
+ .tp-detail-page-header h2{font-size:calc(18px * var(--oxp-ui,1))}
 }
 </style>
 <style id="oxp-conversation-trace">
