@@ -3174,7 +3174,7 @@ let applicationsView=location.hash==='#applications';
 let cognitiveHealthOpen=location.hash==='#cognitive-health'||location.hash==='#cognitive-failure-map';
 let failureMapOpen=location.hash==='#cognitive-failure-map',selectedLocus='All';
 let selectedMapFailure='',mapLocusFilter='All',mapFunctionFilter='All',mapSearchQuery='';
-let metricDetailOpen=location.hash==='#metric-quality'?'quality':location.hash==='#metric-performance'?'performance':'',selectedIssue=0,selectedCategory='Efficiency',recommendationApplied=false,selectedIssueCategory='All',sessionExpanded=true,expandedSessionId='Session-3091',selectedIssueDetailTab='issue',openedSessionId='',openedSessionTab='traces',sessionTraceMode='spans',protocolOpen=false,protocolTab='ACCORD',selectedCognitiveFailure='IR-1';
+let metricDetailOpen=location.hash==='#metric-quality'?'quality':location.hash==='#metric-performance'?'performance':'',selectedIssue=0,selectedCategory='Efficiency',recommendationApplied=false,selectedIssueCategory='All',sessionExpanded=true,expandedSessionId='Session-3091',selectedIssueDetailTab='issue',openedSessionId='',protocolOpen=false,protocolTab='ACCORD',selectedCognitiveFailure='IR-1';
 let cognitiveSessionPageId=/^#session-\d+$/.test(location.hash)?'Session-'+location.hash.slice(9):'';
 let cognitiveReturnScroll=0;
 function topologySvg(){
@@ -3580,30 +3580,14 @@ function tripConversationMarkup(duration,clock){
   '<p class="tp-session-table-note">Sample conversation and detections</p>'+timeline+'</section>';
 }
 function sessionInspectionMarkup(sessionId,showBack=true){
- const number=sessionId.replace('Session-','');
  const record=getTripSessionRecord(sessionId);
- const tabRows=[['traces','Traces and Spans'],['analysis','Analysis'],['conversations','Conversations'],['protocols','Cognition Protocols']];
- const sessionTabs=tabRows.map(([key,label])=>'<button type="button" role="tab" id="session-tab-'+key+'" aria-controls="session-tab-content" data-session-view="'+key+'" class="'+(openedSessionTab===key?'active':'')+'" aria-selected="'+(openedSessionTab===key)+'">'+label+'</button>').join('');
  const metrics='<section class="tp-session-metrics" aria-label="Session summary"><article class="tp-session-metric"><span>Cost</span><strong>'+record.sessionCost+'</strong></article><article class="tp-session-metric"><span>Token Usage</span><strong>'+record.tokenUsage+'</strong></article><article class="tp-session-metric"><span>Duration</span><strong>'+record.duration+'</strong></article></section>';
- const assessment=(label,value)=>'<article><span>'+label+'</span><strong>'+value+'</strong></article>';
- const qualityChecks=assessment('Answer Groundedness','91.5%')+assessment('Answer Relevancy','87%')+assessment('Completeness','94%')+assessment('Tool Utilisation Accuracy','89%');
- const relatedFailures=observedCognitiveFailures().filter(item=>item.sessions.some(session=>session[0]===sessionId));
  const duration=Number(record.duration.replace('s',''))||11;
  const clock=offset=>{const parts=record.timestamp.slice(11,19).split(':').map(Number);const seconds=parts[0]*3600+parts[1]*60+parts[2]+Math.round(offset);return [Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(value=>String(value).padStart(2,'0')).join(':')};
- let content='';
- if(openedSessionTab==='traces'){
-  const spanRows=[['plan.shared_request','Moderator','I'],['context.lock_constraints','Accord','G'],['route.compare_options','Itinerary Agent','R'],['schedule.check_connections','Scheduling Agent','R'],['verify.final_trip_plan','Moderator','G']];
-  const spans=sessionTraceMode==='spans'?'<div class="tp-session-span-table"><div class="tp-session-span-head"><b>Step</b><b>Span ID</b><b>Metric Pulse</b></div>'+spanRows.map(([name,agent,pulse],index)=>'<div class="tp-session-span-row"><span>'+(index+1)+'</span><div class="tp-session-span-name"><strong class="span-node">'+name+'</strong><small>'+agent+'</small></div><span class="pulse-set"><i class="'+(pulse==='R'?'review':pulse==='I'?'issue':'good')+'">'+pulse+'</i></span></div>').join('')+'</div><p class="tp-session-table-note">5 key spans shown · '+record.spans+' total spans in this session</p>':'<div class="tp-session-assessment">'+qualityChecks+'</div>';
-  const traceCost='$'+(Number(record.cost.replace('$',''))/Number(record.traces)).toFixed(5);
-  content='<section class="tp-session-record"><header class="tp-scope-heading"><h3>Session record</h3><span>'+record.timestamp+'</span></header><div class="tp-session-table-scroll"><div class="tp-session-record-table"><div class="tp-session-record-head"><b>Session ID</b><b>Timestamp</b><b>Status</b><b>Metric Pulse</b><b>Fatal Alerts</b><b>Cost</b></div><div class="tp-session-record-row"><strong>'+sessionId+'</strong><span>'+record.timestamp+'</span><span class="tp-session-status '+(record.status==='Error'?'error':'review')+'">'+record.status+'</span><span class="tp-session-record-pulse">'+record.pulse+'</span><span>'+record.alerts+'</span><span>'+record.cost+'</span></div></div></div><div class="tp-session-trace"><header class="tp-scope-heading"><h3>Trace summary</h3><span>'+record.traces+' traces · '+record.spans+' spans</span></header><div class="tp-session-table-scroll"><div class="tp-session-trace-table"><div class="tp-session-trace-head"><b></b><b>Trace ID</b><b>Latency</b><b>Cost</b></div><div class="tp-session-trace-row"><span>⌄</span><strong>'+record.trace+'</strong><span>'+record.latency+'</span><span>'+traceCost+'</span></div></div></div><div class="tp-session-trace-view" role="group" aria-label="Trace detail view"><button type="button" data-trace-detail-view="spans" class="'+(sessionTraceMode==='spans'?'active':'')+'" aria-pressed="'+(sessionTraceMode==='spans')+'">Spans</button><button type="button" data-trace-detail-view="assessment" class="'+(sessionTraceMode==='assessment'?'active':'')+'" aria-pressed="'+(sessionTraceMode==='assessment')+'">Assessment Scores</button></div><div class="tp-session-table-scroll">'+spans+'</div></div></section>';
- } else if(openedSessionTab==='conversations'){
-  content=tripConversationMarkup(duration,clock);
- } else if(openedSessionTab==='analysis'){
-  content='<section class="tp-session-analysis"><h3 class="tp-session-section-title">Quality assessment</h3><div class="tp-session-assessment">'+qualityChecks+'</div><section class="tp-session-record"><header class="tp-scope-heading"><h3>Detected failure patterns</h3><span>'+relatedFailures.length+' patterns associated with this sample session</span></header><div class="tp-protocol-overview">'+relatedFailures.map(item=>'<article><small class="tp-session-failure-code">'+item.code+' · '+item.locus+'</small><h3>'+item.title+'</h3><p>'+item.summary+'</p><small class="tp-session-response-label">L9 response · '+item.protocol+'</small></article>').join('')+'</div></section></section>';
- } else {
-  content='<section class="tp-protocol-overview"><article><h3><b>ACCORD</b> · Shared context</h3><p><b>Status:</b> Activated for this session</p><p><b>Activation point:</b> After the Itinerary and Scheduling agents returned conflicting route decisions.</p><p><b>Coordination terms:</b> Origin, destination, travel dates, and connection constraints.</p></article><article><h3><b>CONCORD</b> · Candidate scoring</h3><p><b>Status:</b> Activated after the shared context was locked</p><p><b>Activation point:</b> Before the Moderator prepared the final response.</p><p><b>Scoring:</b> Candidate route and schedule evaluated against the shared intent.</p></article></section><section class="tp-session-record"><header class="tp-scope-heading"><h3>Protocol outcome</h3><span>Monitoring continues until agreement is reached</span></header><div class="tp-session-assessment tp-session-protocol-outcome">'+assessment('Shared plan agreement','41%')+assessment('Target agreement','70%')+'</div></section>';
- }
- return '<section class="tp-session-inspection"><header class="tp-session-heading">'+(showBack?'<button class="tp-session-back" type="button" data-close-session-detail>‹ Back to impacted sessions</button>':'')+'<h2>'+sessionId+'</h2><nav class="tp-issue-detail-tabs tp-session-tabs" role="tablist" aria-label="Session views">'+sessionTabs+'</nav></header>'+metrics+'<div id="session-tab-content" class="tp-session-tab-body" role="tabpanel" aria-labelledby="session-tab-'+openedSessionTab+'">'+content+'</div></section>';
+ const conversationTab='<button type="button" role="tab" id="session-tab-conversations" aria-controls="session-tab-content" class="active" aria-selected="true">Conversations</button>';
+ const header='<header class="tp-session-heading">'+(showBack?'<button class="tp-session-back" type="button" data-close-session-detail>‹ Back to impacted sessions</button>':'')+'<h2>'+sessionId+'</h2><nav class="tp-issue-detail-tabs tp-session-tabs" role="tablist" aria-label="Session views">'+conversationTab+'</nav></header>';
+ const conversationPanel='<div id="session-tab-content" class="tp-session-tab-body" role="tabpanel" aria-labelledby="session-tab-conversations" tabindex="0">'+tripConversationMarkup(duration,clock)+'</div>';
+ return '<section class="tp-session-inspection">'+header+metrics+conversationPanel+'</section>';
 }
 function issueDetailMarkup(i){
  const d=issueData[i];
@@ -3677,17 +3661,6 @@ function ensureCognitiveSessionDrawer(){
   const bounds=dialog.getBoundingClientRect();
   if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)closeCognitiveSessionDrawer();
  });
- dialog.addEventListener('keydown',event=>{
-  const tab=event.target.closest('[data-session-view]');
-  if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-  const tabs=[...dialog.querySelectorAll('[data-session-view]')];
-  const current=tabs.indexOf(tab);
-  const index=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
-  event.preventDefault();
-  openedSessionTab=tabs[index].dataset.sessionView;
-  render(true);
-  dialog.querySelector('[data-session-view="'+openedSessionTab+'"]').focus({preventScroll:true});
- });
  document.body.appendChild(dialog);
  cognitiveSessionDrawer=dialog;
  return dialog;
@@ -3710,7 +3683,7 @@ function syncCognitiveSessionDrawer(){
  const wasOpen=dialog.open;
  const scrollTop=wasOpen?dialog.scrollTop:0;
  const focused=dialog.contains(document.activeElement)?document.activeElement:null;
- const focusSelector=focused&&focused.dataset.sessionView?'[data-session-view="'+focused.dataset.sessionView+'"]':focused&&focused.dataset.traceDetailView?'[data-trace-detail-view="'+focused.dataset.traceDetailView+'"]':focused&&focused.hasAttribute('data-toggle-session-width')?'[data-toggle-session-width]':focused&&focused.hasAttribute('data-close-session-detail')?'[data-close-session-detail]':null;
+ const focusSelector=focused?.id==='session-tab-conversations'?'#session-tab-conversations':focused?.id==='session-tab-content'?'#session-tab-content':focused?.hasAttribute('data-toggle-session-width')?'[data-toggle-session-width]':focused?.hasAttribute('data-close-session-detail')?'[data-close-session-detail]':null;
  const widthIcon=cognitiveSessionExpanded?'M2 6h4V2M14 6h-4V2M6 14v-4H2M10 14v-4h4':'M6 2H2v4M10 2h4v4M2 10v4h4M14 10v4h-4';
  dialog.className='tp-session-drawer'+(cognitiveSessionExpanded?' tp-session-drawer--expanded':'');
  dialog.innerHTML='<div class="tp-session-drawer-chrome"><span>Session details</span><div class="tp-session-drawer-actions"><button type="button" class="tp-session-drawer-control" data-toggle-session-width aria-label="Full-width session view" aria-pressed="'+cognitiveSessionExpanded+'" title="'+(cognitiveSessionExpanded?'Return to side panel':'Expand to full width')+'"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+widthIcon+'"/></svg></button><button type="button" class="tp-session-drawer-control tp-session-drawer-close" data-close-session-detail aria-label="Close session details">×</button></div></div><section class="tp-session-detail-page">'+sessionInspectionMarkup(cognitiveSessionPageId,false)+'</section>';
@@ -3748,8 +3721,6 @@ function openCognitiveSessionDrawer(sessionId,opener){
  cognitiveSessionViewScroll={drawer:null,expanded:null};
  cognitiveSessionPageId=sessionId;
  openedSessionId=sessionId;
- openedSessionTab='traces';
- sessionTraceMode='spans';
  applicationsView=false;
  cognitiveHealthOpen=true;
  failureMapOpen=false;
@@ -3780,7 +3751,7 @@ function applySessionHashRoute(){
  const sourceFailure=nextSession&&history.state&&history.state.oxpSessionFailure;
  const contextChanged=!!sourceFailure&&sourceFailure!==selectedCognitiveFailure;
  if(contextChanged){selectedCognitiveFailure=sourceFailure;selectedLocus=history.state.oxpSessionLocus||'All'}
- if(nextSession&&!wasDrawerOpen){cognitiveReturnScroll=window.scrollY;cognitiveSessionRestoreId=nextSession;openedSessionTab='traces';sessionTraceMode='spans';cognitiveSessionExpanded=!!(history.state&&history.state.oxpSessionExpanded);cognitiveSessionViewScroll={drawer:null,expanded:null}}
+ if(nextSession&&!wasDrawerOpen){cognitiveReturnScroll=window.scrollY;cognitiveSessionRestoreId=nextSession;cognitiveSessionExpanded=!!(history.state&&history.state.oxpSessionExpanded);cognitiveSessionViewScroll={drawer:null,expanded:null}}
  cognitiveSessionPageId=nextSession;
  openedSessionId=nextSession;
  cognitiveSessionClosePending=false;
@@ -3875,11 +3846,9 @@ document.addEventListener('click',event=>{
  const issueCategory=event.target.closest('[data-issue-category]');if(issueCategory){selectedIssueCategory=issueCategory.dataset.issueCategory;const first=issueData.findIndex(issue=>selectedIssueCategory==='All'||issue.category===selectedIssueCategory);if(first>=0)selectedIssue=first;selectedIssueDetailTab='issue';openedSessionId='';sessionExpanded=true;render();return}
  const issue=event.target.closest('[data-select-issue]');if(issue){selectedIssue=Number(issue.dataset.selectIssue);selectedIssueDetailTab='issue';openedSessionId='';render();return}
  const detailScopeTab=event.target.closest('[data-issue-detail-tab]');if(detailScopeTab){selectedIssueDetailTab=detailScopeTab.dataset.issueDetailTab;render();return}
- const openSession=event.target.closest('[data-open-session]');if(openSession){openedSessionId=openSession.dataset.openSession;openedSessionTab='traces';sessionTraceMode='spans';render();return}
+ const openSession=event.target.closest('[data-open-session]');if(openSession){openedSessionId=openSession.dataset.openSession;render();return}
  if(event.target.closest('[data-toggle-session-width]')){toggleCognitiveSessionWidth();return}
  if(event.target.closest('[data-close-session-detail]')){if(cognitiveSessionPageId){closeCognitiveSessionDrawer();return}openedSessionId='';selectedIssueDetailTab='sessions';render();return}
- const sessionView=event.target.closest('[data-session-view]');if(sessionView){openedSessionTab=sessionView.dataset.sessionView;render(!!cognitiveSessionPageId);return}
- const traceDetailView=event.target.closest('[data-trace-detail-view]');if(traceDetailView){sessionTraceMode=traceDetailView.dataset.traceDetailView;render(!!cognitiveSessionPageId);return}
  const sessionToggle=event.target.closest('[data-session-expand]');if(sessionToggle){if(sessionToggle.dataset.sessionId){expandedSessionId=expandedSessionId===sessionToggle.dataset.sessionId?'':sessionToggle.dataset.sessionId}else{sessionExpanded=!sessionExpanded}render();return}
  const protocolTabButton=event.target.closest('[data-protocol-tab]');if(protocolTabButton){protocolTab=protocolTabButton.dataset.protocolTab;render();return}
  if(event.target.closest('[data-protocol-open]')){protocolOpen=true;protocolTab='ACCORD';render();return}
